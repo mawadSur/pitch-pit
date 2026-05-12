@@ -161,6 +161,13 @@ export function PitchCoach({
   const [judgesPreviewLoading, setJudgesPreviewLoading] = useState(false);
   const lastFetchedForRef = useRef<string>("");
   const lastJudgesPreviewForRef = useRef<string>("");
+  // Cache the last (input → polished output) pair so re-clicking Polish
+  // on the same trimmed text re-shows the previous diff instead of
+  // firing a duplicate request. The user can still re-polish by
+  // editing their pitch first.
+  const lastPolishedRef = useRef<{ input: string; output: string } | null>(
+    null,
+  );
   const trimmed = text.trim();
   const len = trimmed.length;
   // Coach is now mounted from char 0. The component owns its own
@@ -275,6 +282,22 @@ export function PitchCoach({
   async function polish() {
     if (len < 60) return;
     setError(null);
+
+    // Same-prompt graceful rejection. If the user already polished this
+    // exact trimmed text — or is now viewing the polished version that
+    // was the previous output — re-show the cached diff instead of
+    // firing another request. Re-polishing identical text would burn
+    // a round trip on output the model will likely repeat verbatim.
+    const cached = lastPolishedRef.current;
+    if (
+      cached &&
+      (trimmed === cached.input || trimmed === cached.output)
+    ) {
+      setEnhanced(cached.output);
+      onPolishStart?.();
+      return;
+    }
+
     setEnhanceLoading(true);
     onPolishStart?.();
     try {
@@ -296,6 +319,7 @@ export function PitchCoach({
       }
       const data = (await res.json()) as { enhanced?: string };
       if (!data.enhanced) throw new Error("Coach returned an empty result.");
+      lastPolishedRef.current = { input: trimmed, output: data.enhanced };
       setEnhanced(data.enhanced);
     } catch (e) {
       Sentry.captureException(e, {

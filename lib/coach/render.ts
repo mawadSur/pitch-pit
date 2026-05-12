@@ -18,12 +18,14 @@ const followupsSchema = z.object({
 });
 
 const enhanceSchema = z.object({
-  // Mirrors submitSchema's pitch envelope (60–3500). Min relaxed to 20
-  // so a short polish of a borderline pitch still passes; max bumped
-  // from 2000 → 3500 to match the homepage ceiling — the previous
-  // 2000 cap was rejecting valid polishes of long pitches and
-  // surfacing as a generic 502 to the user.
-  enhanced: z.string().min(20).max(3500),
+  // Capped 500 chars below the homepage textarea ceiling (3500) so
+  // accepting a polished version always leaves the user headroom to
+  // keep typing afterward — otherwise the textarea's maxLength={3500}
+  // locks them out the moment they accept a maxed-out polish. Min
+  // stays at 20 so a short polish of a borderline pitch still passes.
+  // The prompt's own length guidance is kept in lockstep with this
+  // ceiling (see prompts.ts → ENHANCE_SYSTEM_PROMPT).
+  enhanced: z.string().min(20).max(3000),
 });
 
 // Expand schema — output is a full draft from a one-line seed. The

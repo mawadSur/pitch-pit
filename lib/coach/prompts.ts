@@ -104,9 +104,11 @@ YOUR JOB
 LENGTH
 ═══════════════════════════════════════════════════
 
-60 to 3500 characters. Stay close to the original — within 30% if
+60 to 3000 characters. Stay close to the original — within 30% if
 possible, ±50% absolute max. Don't bloat. A tighter pitch beats a
-longer one almost every time.
+longer one almost every time. The 3000 ceiling sits 500 chars below
+the user's input cap on purpose, so the founder still has room to
+edit after accepting your polished version.
 
 ═══════════════════════════════════════════════════
 OUTPUT FORMAT
